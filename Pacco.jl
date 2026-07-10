@@ -64,4 +64,3 @@ printstyled("|    Help:                                                       | 
 printstyled("|      --> `display_pacco_states()` info about `u` states        | \n")
 printstyled("|      --> `display_shortcuts()`    info about shortcuts         | \n")
 printstyled("================================================================== \n", color=:light_blue)
-
