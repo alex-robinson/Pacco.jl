@@ -5,34 +5,8 @@
 #   Date: 25.10.2022
 # =============================
 using Pkg
-
-# Check if Manifest.toml and Project.toml exist
-if isfile("Manifest.toml")
-    display("** Checking Manifest.toml ... **")
-    Pkg.activate(".")
-    Pkg.resolve()
-    Pkg.instantiate()
-else
-    # Environment generation
-    Pkg.activate(".")
-
-    # Adding dependencies ... 
-    display("** Adding dependencies ... **")
-    packages = [
-                "OrdinaryDiffEqLowOrderRK", "NaNMath", "JLD2",
-                "NCDatasets", "Insolation",
-                "CairoMakie", "DSP", "Wavelets", "ContinuousWavelets", "Statistics",
-                "StatsBase",
-                "Interpolations"
-                ]
-    for i in packages
-        Pkg.add(i)
-    end
-end
-
-# Check status and precompile
-Pkg.precompile()
-display("**** PACCO ready ****")
+Pkg.activate(".")
+Pkg.instantiate()
 
 # Check if output/ directory is present
 if isdir("output") == false
@@ -43,4 +17,7 @@ end
 if isdir("data") == false
     println("`data` directory is not present")
 end
+
+display("**** PACCO ready ****")
+
 
