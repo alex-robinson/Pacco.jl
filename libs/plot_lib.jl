@@ -92,7 +92,7 @@ function plot_pacco(experiment; vars2plot::Vector=["I", "H", "T", "C", "Vol"], p
     nrows, ncols = length(vars2plot), Int(plot_PSD) + 1
     fgsz = (600 * nrows * 1.5, 800 * nrows)
     fntsz = 0.02 * sqrt(fgsz[1]^2 + fgsz[2]^2)
-    fig = Figure(resolution=fgsz)
+    fig = Figure(size=fgsz)
     (length(data_to_load) > 1) ? (linewidth = 4) : (linewidth = 8)
     k = 0
     for v in eachindex(vars2plot)
@@ -137,10 +137,10 @@ function plot_pacco(experiment; vars2plot::Vector=["I", "H", "T", "C", "Vol"], p
                 k += 1
                 proxy_file_v = proxy_path * "/" * vars2plot[v] * "/" * proxy_files[vars2plot[v]]
                 proxy_ds = NCDataset(proxy_file_v, "r")
-                if ~ismissing(proxy_ds[vars2plot[v]*"_lo"][1])
-                    band!(ax, proxy_ds["time"], proxy_ds[vars2plot[v]*"_lo"], proxy_ds[vars2plot[v]*"_up"], color=(proxy_colors[k], 0.4))
-                end
-                scatter!(ax, proxy_ds["time"], proxy_ds[vars2plot[v]], label=proxy_files[vars2plot[v]][1:end-3], color=proxy_colors[k], width=6)
+                # if ~ismissing(proxy_ds[vars2plot[v]*"_lo"][1])
+                #     band!(ax, proxy_ds["time"], proxy_ds[vars2plot[v]*"_lo"], proxy_ds[vars2plot[v]*"_up"], color=(proxy_colors[k], 0.4))
+                # end
+                scatter!(ax, proxy_ds["time"], proxy_ds[vars2plot[v]], label=proxy_files[vars2plot[v]][1:end-3], color=proxy_colors[k], markersize=6)
 
                 if plot_PSD
                     d_nomiss = collect(skipmissing(proxy_ds[vars2plot[v]]))
@@ -151,7 +151,7 @@ function plot_pacco(experiment; vars2plot::Vector=["I", "H", "T", "C", "Vol"], p
                     G, f = G[f.>1/150e3], f[f.>1/150e3]   # filtering
                     G = G ./ sum(G)
                     periods = 1 ./ f
-                    lines!(ax_PSD, periods, G, color=proxy_colors[k], markersize=24, linewidth=linewidth)
+                    lines!(ax_PSD, periods, G, color=proxy_colors[k], linewidth=linewidth)
                 end
             end
         end
@@ -165,12 +165,12 @@ function plot_pacco(experiment; vars2plot::Vector=["I", "H", "T", "C", "Vol"], p
 
             if vars2plot[v] in ["T", "Tsl", "Tice"]
                 if plot_proxies
-                    lines!(ax, time_v[e][:], data_v[e][:] .- 273.15, markersize=4 * linewidth, linewidth=linewidth, color=pacco_colors[e], label=label)
+                    lines!(ax, time_v[e][:], data_v[e][:] .- 273.15, linewidth=linewidth, color=pacco_colors[e], label=label)
                 else
-                    lines!(ax, time_v[e][:], data_v[e][:], markersize=4 * linewidth, linewidth=linewidth, color=pacco_colors[e], label=label)
+                    lines!(ax, time_v[e][:], data_v[e][:], inewidth=linewidth, color=pacco_colors[e], label=label)
                 end
             else
-                lines!(ax, time_v[e][:], data_v[e][:], markersize=4 * linewidth, linewidth=linewidth, color=pacco_colors[e], label=label)
+                lines!(ax, time_v[e][:], data_v[e][:], linewidth=linewidth, color=pacco_colors[e], label=label)
             end
 
             if plot_PSD
@@ -311,7 +311,7 @@ function plot_wavelet(experiment::String; var2plot::String="H", fs::Real=1 / 100
 
     ## 3. Plot
     # 3.1 Define figure and axes
-    fig, fntsz = Figure(resolution=(800, 400)), 20
+    fig, fntsz = Figure(size=(800, 400)), 20
     ax = Axis(fig[1, 1], ylabelsize=fntsz, ylabel="$(var2plot) ($(units))")
     ax2 = Axis(fig[2, 1], titlesize=0.8 * fntsz,
         xlabelsize=fntsz, ylabelsize=fntsz, xlabel="Time (kyr)", ylabel="Period (kyr)")

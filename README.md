@@ -13,8 +13,12 @@ git checkout -b new-branch    # for a new branch
 ```
 Go to the main `pacco` directory and configure the model
 ```bash
-julia config.jl
+julia
 ```
+```julia
+include("config.jl")
+```
+
 This will configure the virtual environment of the model, It includes the required Julia dependencies. Once it finishes you can run the model. Now download/create the directory for proxy data:
 
 Download from github:
@@ -62,8 +66,10 @@ run_pacco_ensemble(experiment, params2per)
 ```
 Note: remember to use `?function` in Julia REPL if you need to know how to use model's functions -->
 
-# Documentation
-I am currently working on the documentation of the model.
+# Description papers
+Pérez-Montero, S., Alvarez-Solas, J., Swierczek-Jereczek, J., Moreno-Parada, D., Robinson, A., and Montoya, M.: A simple physical model for glacial cycles, Earth Syst. Dynam., 16, 915–937, https://doi.org/10.5194/esd-16-915-2025, 2025.
+
+Pérez-Montero, S., Alvarez-Solas, J., Swierczek-Jereczek, J., Moreno-Parada, D., Robinson, A., and Montoya, M.: Exploring the Mid-Pleistocene transition with a simple physical model, Climate of the Past, 22, 625-646, https://doi.org/10.5194/cp-22-625-2026, 2026.
 
 # Some additional notes
 PACCO parameters are defined as a Julia (non-mutable) `struct` which means it cannot be overdefined after defined. The default structure is stored in `par/` directory under the name `default_params.jl`. Thus, if we want to work with a certain set of parameters we have two options:

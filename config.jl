@@ -18,12 +18,13 @@ else
 
     # Adding dependencies ... 
     display("** Adding dependencies ... **")
-    packages = ["OrdinaryDiffEq", "NaNMath", "JLD2",
+    packages = [
+                "OrdinaryDiffEqLowOrderRK", "NaNMath", "JLD2",
                 "NCDatasets", "Insolation",
                 "CairoMakie", "DSP", "Wavelets", "ContinuousWavelets", "Statistics",
-                "StatsBase", "RecurrenceAnalysis", 
-                "Interpolations", "LatinHypercubeSampling",
-                "Images"]
+                "StatsBase",
+                "Interpolations"
+                ]
     for i in packages
         Pkg.add(i)
     end

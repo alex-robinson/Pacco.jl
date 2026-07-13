@@ -179,4 +179,4 @@ Base.@kwdef mutable struct Params{T<:AbstractFloat}
 end
 
 ## Insolation (orbital) parameters
-global OrbData = Insolation.OrbitalData()   # This global variable stores the Orbital Parameters of Insolation.jl
+global OrbData = Insolation.OrbitalDataSplines()   # This global variable stores the Orbital Parameters of Insolation.jl

@@ -2,37 +2,34 @@
 #     Program: Pacco.jl
 #     Aim: prepare Julia for simulations of PACCO (default_params.jl)
 # =============================
-source_parameter_file = "default_params.jl" # Params struct to use
+source_parameter_file = "default_params.jl"  # Params struct to use
 
 println("Getting Julia ready to run PACCO ...")
 using Pkg
-Pkg.activate(".")                         # -- activate pacco virtual environment
+Pkg.activate(".")                            # -- activate pacco virtual environment
 global pacco_path = pwd()                    # -- determine pacco path. This line assumes we are working from the main PACCO directory
 
 # -- import dependencies
 # ---- pacco
-using NCDatasets        # to make outputs and manage inputs (?)
-using Insolation        # to load orbital parameters
-using OrdinaryDiffEq        # solver for ODEs
-using JLD2                  # to save Julia objects
+using NCDatasets                             # to make outputs and manage inputs (?)
+using Insolation                             # to load orbital parameters
+using OrdinaryDiffEqLowOrderRK               # solver for ODEs
+using JLD2                                   # to save Julia objects
 using NaNMath
 
 # ---- plotting
-using CairoMakie            # plotting interface
-using DSP                   # spectral analysis 
-using Wavelets              # wavelet analysis
-using ContinuousWavelets    # ""
-using Statistics            # to make some minor calculations
-using RecurrenceAnalysis    # ""
-using StatsBase             # ""
-using Interpolations        # ""
-using LatinHypercubeSampling    # ""
-using Images: findlocalmaxima   # we only need findlocalmaxima() (IMPORTANT!!)
+using CairoMakie                             # plotting interface
+using DSP                                    # spectral analysis 
+using Wavelets                               # wavelet analysis
+using ContinuousWavelets                     # ""
+using Statistics                             # to make some minor calculations
+using StatsBase                              # ""
+using Interpolations                         # ""
 
 # -- import model libraries and functions
-include("./par/$(source_parameter_file)")           # -- includes source parameter file 
+include("./par/$(source_parameter_file)")    # -- includes source parameter file, loads Params() struct template 
 
-include("./libs/misc.jl")              # -- includes libraries
+include("./libs/misc.jl")                    # -- includes libraries
 include("./libs/nc.jl")
 include("./libs/plot_lib.jl")
 include("./libs/analysis.jl")
@@ -53,8 +50,6 @@ printstyled("| PACCO v1.0                                                     | 
 printstyled("|----------------------------------------------------------------| \n")
 printstyled("|    To run model:                                               | \n")
 printstyled("|      --> run_pacco(experiment; p)                              | \n")
-# printstyled("|      --> run_ensemble(experiment, params2per)                  | \n")
-# printstyled("|      --> run_pacco_lhs(experiment, params2per, nsim)           | \n")
 printstyled("|                                                                | \n")
 printstyled("|    To plot results:                                            | \n")
 printstyled("|      --> plot_pacco(experiment; vars2plot)                     | \n")
@@ -62,5 +57,4 @@ printstyled("|      --> plot_wavelet(experiment; vars2plot)                   | 
 printstyled("|                                                                | \n")
 printstyled("|    Help:                                                       | \n")
 printstyled("|      --> `display_pacco_states()` info about `u` states        | \n")
-printstyled("|      --> `display_shortcuts()`    info about shortcuts         | \n")
 printstyled("================================================================== \n", color=:light_blue)
