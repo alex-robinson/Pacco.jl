@@ -173,7 +173,7 @@ Compute daily average insolation
 * `"caloric"` insolation for caloric season at `p.I_lat`
 * `"input"` reads insolation for a given `.jld2` file
 """
-function calc_insolation!(u::Vector{T}, p::Params{T}, t::T) where {T<:AbstractFloat}
+function calc_insolation!(u::AbstractVector, p::Params, t)
     if p.insol_case == "constant"
         u[I_idx] = p.insol_const
     elseif p.insol_case == "artificial"

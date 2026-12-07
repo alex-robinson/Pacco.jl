@@ -10,7 +10,7 @@
     calc_icesheet_elevation!(u, p)
 calculates ice surface elevation
 """
-function calc_icesheet_elevation!(u::Vector{T}, p::Params{T}) where {T<:AbstractFloat}
+function calc_icesheet_elevation!(u::AbstractVector, p::Params)
     if u[H_idx] == p.ice_exists_thr  # no ice
         u[z_idx] = 0.0
     elseif p.active_iso
@@ -25,7 +25,7 @@ end
     calc_icesheet_area!(u, p)
 calculates ice-sheet area (Surf)
 """
-function calc_icesheet_area!(u::Vector{T}, p::Params{T}) where {T<:AbstractFloat}
+function calc_icesheet_area!(u::AbstractVector, p::Params)
     if p.active_climate
         #u[Surf_idx] = 8 * pi * (p.L / 1e3)^2 * ((u[T_idx] - u[Tref_idx]) / p.Ath - u[vb_idx] / p.hrz_vel_scale) # old
         #u[Surf_idx] = -pi * (u[L_idx] / 1e3)^2 * (-(u[T_idx] - u[Tref_idx]) / p.Ath + u[vb_idx] / p.hrz_vel_scale) # after reviews
@@ -65,7 +65,7 @@ end
     calc_icesheet_volume!(u, p) 
 calculates ice-sheet volume (Vol) from prognostic mean H and diagnosed Surf
 """
-function calc_icesheet_volume!(u::Vector{T}, p::Params{T}) where {T<:AbstractFloat}
+function calc_icesheet_volume!(u::AbstractVector, p::Params)
     u[Vol_idx] = u[Surf_idx] * u[H_idx] * -1 * p.rhoice / p.rhowater / p.Surfoc # S * H * rhoice / rhowater / Surfoc
     return nothing
 end
@@ -74,7 +74,7 @@ end
     calc_aspect_ratio!(u, p)
 calculates ice-sheet aspect ratio/horizontal scale (L)
 """
-function calc_aspect_ratio!(u::Vector{T}, p::Params{T}) where {T<:AbstractFloat}
+function calc_aspect_ratio!(u::AbstractVector, p::Params)
     if u[H_idx] <= p.ice_is_big_thr  # no ice
         u[L_idx] = 0.0
     else

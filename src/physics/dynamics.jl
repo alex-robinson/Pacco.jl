@@ -11,7 +11,7 @@
 calculates ice thickness derivative through 
     dH/dt = (ṡ - ȧ) - v * H / Locn
 """
-function calcdot_icethickness(u::Vector{T}, p::Params{T}) where {T<:AbstractFloat}
+function calcdot_icethickness(u::AbstractVector, p::Params)
     if p.active_ice
         if p.ice_discharge_case == "fixed"
             return (u[s_idx] - u[a_idx]) - u[v_idx] * u[H_idx] / p.L # Hdot = (s - a) - v * H / L
@@ -28,7 +28,7 @@ end
 calculates sediment layer thickness derivative through 
     dHsed/dt = -fv * v + fa * a
 """
-function calcdot_sediment_thickness(u::Vector{T}, p::Params{T}) where {T<:AbstractFloat}
+function calcdot_sediment_thickness(u::AbstractVector, p::Params)
     #return -p.fv * u[v_idx] + p.fa * u[a_idx] # Hseddot = -fv * v + fa * a
     return -p.quarrying_frac * u[v_idx] + p.weathering_frac * u[precipitation_idx] # Hseddot = -fv * v + fp * p
 end
@@ -38,7 +38,7 @@ end
 calculates bed elevation derivative through
     dB/dt = ((Beq - H * ρi/ρm) - B) / τB
 """
-function calcdot_bedrock_elevation(u::Vector{T}, p::Params{T}) where {T<:AbstractFloat}
+function calcdot_bedrock_elevation(u::AbstractVector, p::Params)
     if p.active_iso
         return ((p.Beq - u[H_idx] * p.rhoice / p.rhobed) - u[B_idx]) / p.taubedrock
     else
@@ -51,7 +51,7 @@ end
 calculates stream fraction derivative through 
     dfstr/dt = (fstr_ref - fstr) / taukin
 """
-function calcdot_streaming_fraction(u::Vector{T}, p::Params{T}) where {T<:AbstractFloat}
+function calcdot_streaming_fraction(u::AbstractVector, p::Params)
     if p.streaming_case == "fixed"
         return (u[fstr_ref_idx] - u[fstr_idx]) / p.taukin
     elseif p.streaming_case == "dynamic"
@@ -68,7 +68,7 @@ end
     calc_driving_stress!(u, p)
 calculates driving stress
 """
-function calc_driving_stress!(u::Vector{T}, p::Params{T}) where {T<:AbstractFloat}
+function calc_driving_stress!(u::AbstractVector, p::Params)
     if u[H_idx] <= p.ice_is_big_thr  # no ice
         u[taud_idx] = 0.0
     else
@@ -85,7 +85,7 @@ end
     calc_basal_stress!(u, p)
 calculates basal stress
 """
-function calc_basal_stress!(u::Vector{T}, p::Params{T}) where {T<:AbstractFloat}
+function calc_basal_stress!(u::AbstractVector, p::Params)
     if p.plugflow_case == "profile"
         u[taub_idx] = u[taud_idx]  # rhoice * g * H * Z / L
     elseif p.plugflow_case == "constant"
@@ -100,7 +100,7 @@ end
     calc_deformational_velocity!(u, p)
 calculates deformational velocity
 """
-function calc_deformational_velocity!(u::Vector{T}, p::Params{T}) where {T<:AbstractFloat}
+function calc_deformational_velocity!(u::AbstractVector, p::Params)
     if (p.deformational_case == "glen58")
         u[vd_idx] = (2.0 * p.Aflow * u[H_idx] * (u[taud_idx]^p.glen_n)) / (p.glen_n + 2)
     else
@@ -113,7 +113,7 @@ end
     calc_beta!(u, p)
 calculates basal velocity coefficient
 """
-function calc_beta!(u::Vector{T}, p::Params{T}) where {T<:AbstractFloat}
+function calc_beta!(u::AbstractVector, p::Params)
     u[Hsed_idx] = max(p.Hsed_min, u[Hsed_idx])
     u[beta_idx] = max(p.beta_min, min(1.0, (u[Hsed_idx] - p.Hsed_min) / (p.Hsed_max - p.Hsed_min)))
 
@@ -124,7 +124,7 @@ end
     calc_basal_velocity!(u, p)
 calculates basal velocity
 """
-function calc_basal_velocity!(u::Vector{T}, p::Params{T}) where {T<:AbstractFloat}
+function calc_basal_velocity!(u::AbstractVector, p::Params)
     if p.basal_case == "weertmanq"
         # u[vb_idx] = u[fstr_idx] * max(0.0, min(1.0, (u[Hsed_idx] - p.Hsed_min) / (p.Hsed_max - p.Hsed_min))) * p.Cs * u[taub_idx]^2.0            # Pollard and DeConto (2012): vb = Cs' ⋅ τb²  
         
@@ -147,7 +147,7 @@ end
     calc_reference_streaming_fraction!(u, p)
 calculates reference value for streaming fraction
 """
-function calc_reference_streaming_fraction!(u::Vector{T}, p::Params{T}) where {T<:AbstractFloat}
+function calc_reference_streaming_fraction!(u::AbstractVector, p::Params)
     # Streaming inland propagation 
     if p.ref_streaming_case == "theo"   # to check if streaming facilitates deglaciations
         if u[H_idx] < 10 # 

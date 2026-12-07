@@ -1,4 +1,4 @@
-Base.@kwdef mutable struct Params{T<:AbstractFloat}
+Base.@kwdef mutable struct Params{T<:Real}
   time_init::T = -1.0e6
   time_end::T = 0.0
   dt::T = 10.0

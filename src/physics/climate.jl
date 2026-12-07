@@ -11,7 +11,7 @@
 calculates air thermal relaxation through 
     dT/dt = ((Tref + RI + RCO2 - cZ * Z) - T) / tauT
 """
-function calcdot_regional_temperature(u::Vector{T}, p::Params{T}, t::T) where {T<:AbstractFloat}
+function calcdot_regional_temperature(u::AbstractVector, p::Params, t)
     if p.regtemp_case in ["dynamic", "trend", "comp"]
         if p.insol_case == "ISI"    # integrated summer insolation
             RI = p.cISI * (u[I_idx] - p.insol_ref)
@@ -51,7 +51,7 @@ end
 calculates carbon dioxide (C) derivative through 
     dC/dt = ((Cref + kTC * (T - Tref)) - C) / tauC
 """
-function calcdot_carbon_dioxide(u::Vector{T}, p::Params{T}, t::T) where {T<:AbstractFloat}
+function calcdot_carbon_dioxide(u::AbstractVector, p::Params, t)
     if p.carbon_case in ["dynamic", "trend", "comp"]
         reference_carbon = u[Cref_idx] + p.kTC * (u[T_idx] - u[Tref_idx])
 
@@ -73,7 +73,7 @@ end
 calculates albedo derivative through 
     dα/dt = (αref - α) / τα
 """
-function calcdot_albedo(u::Vector{T}, p::Params{T}) where {T<:AbstractFloat}
+function calcdot_albedo(u::AbstractVector, p::Params)
     if p.albedo_case == "prognostic"
         if u[H_idx] == p.ice_exists_thr  # no ice        
             return 0.0
@@ -112,7 +112,7 @@ end
 calculates sea level temperature
     Tsl = Tref₀ + Aₜ ⋅ Iₙₒᵣₘ
 """
-function calc_sealevel_temperature!(u::Vector{T}, p::Params{T}, t::T) where {T<:AbstractFloat}
+function calc_sealevel_temperature!(u::AbstractVector, p::Params, t)
     # First, normalize insolation
     normalized_insol = 2.0 * (u[I_idx] - p.insol_min) / (p.insol_max - p.insol_min) - 1.0   # between 1 and -1, norm = 2
 
@@ -129,7 +129,7 @@ end
     calc_reference_temperature!(u, p, t)
 calculates climatic reference temperature
 """
-function calc_reference_temperature!(u::Vector{T}, p::Params{T}, t::T) where {T<:AbstractFloat}
+function calc_reference_temperature!(u::AbstractVector, p::Params, t)
     # Anthropogenic forcing?
     if t < p.time_anth # unperturbed climate
         if p.regtemp_case == "trend"
@@ -147,7 +147,7 @@ end
     calc_reference_carbon!(u, p, t)
 calculates climatic reference temperature
 """
-function calc_reference_carbon!(u::Vector{T}, p::Params{T}, t::T) where {T<:AbstractFloat}
+function calc_reference_carbon!(u::AbstractVector, p::Params, t)
     if t < p.time_anth # unperturbed climate
 
         if p.carbon_case == "trend"
@@ -174,7 +174,7 @@ end
 calculates reference value for albedo
     αref = αnewice - kα ⋅ A   
 """
-function calc_reference_albedo!(u::Vector{T}, p::Params{T}) where {T<:AbstractFloat}
+function calc_reference_albedo!(u::AbstractVector, p::Params)
     if p.albedo_case == "prognostic"
         if p.active_aging == true
             if u[H_idx] <= p.ice_exists_thr  # no ice
@@ -214,7 +214,7 @@ end
     calc_surface_temperature!(u, p)
 calculates air temperature at surface level
 """
-function calc_surface_temperature!(u::Vector{T}, p::Params{T}) where {T<:AbstractFloat}
+function calc_surface_temperature!(u::AbstractVector, p::Params)
     if p.active_climate
         u[Tsurf_idx] = u[T_idx] - p.Γ * (u[H_idx] + u[Hsed_idx] + u[B_idx])   # reference is regional T
     else
@@ -227,7 +227,7 @@ end
     calc_s!(u, p)
 calculates snowfall accumulation rate
 """
-function calc_snowfall!(u::Vector{T}, p::Params{T}, t::T) where {T<:AbstractFloat}
+function calc_snowfall!(u::AbstractVector, p::Params, t)
     if p.snowfall_case == "ins"
         normalized_inso = 2.0 * (u[I_idx] - p.insol_min) / (p.insol_max - p.insol_min) - 1.0
         pr = p.pr_ref + p.Apr * normalized_inso
@@ -273,7 +273,7 @@ end
     calc_ablation!(u, p)
 calculates ablation rate
 """
-function calc_ablation!(u::Vector{T}, p::Params{T}) where {T<:AbstractFloat}
+function calc_ablation!(u::AbstractVector, p::Params)
     if p.ablation_case == "PDD"    # positive degree day method, as in Robinson et al. 2010
         if u[Tsurf_idx] >= (p.Tthreshold)
             if p.active_climate

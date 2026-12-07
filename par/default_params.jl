@@ -1,4 +1,4 @@
-Base.@kwdef mutable struct Params{T<:AbstractFloat}
+Base.@kwdef mutable struct Params{T<:Real}
     # Run Settings
     time_init::T = -3.0e6           # [yr] Starting time (model years)
     time_end::T = 0.0               # [yr] Ending time (model years), t0 in insolation is J2000 epoch

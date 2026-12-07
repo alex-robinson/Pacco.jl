@@ -11,7 +11,7 @@
 calculates ice temperature derivative through
     dTice/dt = Qdif + Qdrag
 """
-function calcdot_ice_temperature(u::Vector{T}, p::Params{T}) where {T<:AbstractFloat}
+function calcdot_ice_temperature(u::AbstractVector, p::Params)
     if u[H_idx] <= p.ice_is_big_thr  # -- check if there is not enough ice
         return 0.0
     else
@@ -26,7 +26,7 @@ end
     calc_conductive_heat!(u, p)
 calculates diffusion heat between the ice sheet and the atmosphere
 """
-function calc_conductive_heat!(u::Vector{T}, p::Params{T}) where {T<:AbstractFloat}
+function calc_conductive_heat!(u::AbstractVector, p::Params)
     if p.active_climate
         temp2use = u[T_idx]  # T
     else
@@ -47,7 +47,7 @@ end
     calc_vertical_heat_advection!(u, p)
     calculates vertical heat advection
 """
-function calc_vertical_heat_advection!(u::Vector{T}, p::Params{T}) where {T<:AbstractFloat}
+function calc_vertical_heat_advection!(u::AbstractVector, p::Params)
     if p.active_climate
         temp2use = u[T_idx]  # T
     else
@@ -68,7 +68,7 @@ end
     calc_dragging_heat!(u, p)
 calculates drag heating
 """
-function calc_dragging_heat!(u::Vector{T}, p::Params{T}) where {T<:AbstractFloat}
+function calc_dragging_heat!(u::AbstractVector, p::Params)
     if u[H_idx] < p.ice_is_big_thr  # -- check if there is not enough ice
         u[hdrag_idx] = 0.0
     else
@@ -81,7 +81,7 @@ end
     calc_geothermal_heat!(u, p)
     calculates the geothermal heat contributed to the ice sheet by the geothermal flux
 """
-function calc_geothermal_heat!(u::Vector{T}, p::Params{T}) where {T<:AbstractFloat}
+function calc_geothermal_heat!(u::AbstractVector, p::Params)
     if u[H_idx] < p.ice_is_big_thr  # -- check if there is not enough ice
         u[hgeo_idx] = 0.0
     else
@@ -94,7 +94,7 @@ end
     calc_peclet_number!(u, p)
     calculates the Peclet number Pe
 """
-function calc_peclet_number!(u::Vector{T}, p::Params{T}) where {T<:AbstractFloat}
+function calc_peclet_number!(u::AbstractVector, p::Params)
     kt_ann = p.kthr * p.sec_year # J yr⁻¹ m⁻¹ K⁻¹
     offset = 1e-1
 
@@ -112,7 +112,7 @@ end
     calc_temperate_layer!(u, p)
     calculates the temperate layer thickness H_b
 """
-function calc_temperate_layer!(u::Vector{T}, p::Params{T}) where {T<:AbstractFloat}
+function calc_temperate_layer!(u::AbstractVector, p::Params)
     if p.temperate_layer_case == "fixed"
         u[Hb_idx] = p.basal_scale
     elseif p.temperate_layer_case == "verb2018"

@@ -6,7 +6,7 @@
     calc_diagnostic_variables!(u, dudt, p, t)
 computes diagnostic variables in `u` for time `t` using parameters in `p`
 """
-function calc_diagnostic_variables!(u::Vector{T}, p::Params{T}, t::T) where {T<:AbstractFloat}
+function calc_diagnostic_variables!(u::AbstractVector, p::Params, t)
     # Compute Orbital Forcing
     calc_insolation!(u, p, t)
 
@@ -70,7 +70,7 @@ end
     dudt!(dudt, u, p, t)
 computes derivatives of prognostic variables in `u` using parameters in `p` at time `t`
 """
-function dudt!(dudt::Vector{T}, u::Vector{T}, p::Params{T}, t::T) where {T<:AbstractFloat}
+function dudt!(dudt::AbstractVector, u::AbstractVector, p::Params, t)
     ###########################
     # Update diagnostics
     ###########################
@@ -173,7 +173,7 @@ This option was selected because of the model's simplicity and the computational
 * https://docs.sciml.ai/DiffEqDocs/stable/solvers/ode_solve/ 
 * https://en.wikipedia.org/wiki/Bogacki%E2%80%93Shampine_method
 """
-function pacco(u0::Vector{T}, p::Params{T}, tspan::Tuple{T, T}) where {T<:AbstractFloat}
+function pacco(u0::AbstractVector, p::Params, tspan::Tuple)
     # Define and solve the problem
     if (p.dt_case == "fixed") || (p.insol_case == "input")
         return solve(ODEProblem(dudt!, u0, tspan, p), Euler(), saveat=p.dt_out, dt=p.dt)
@@ -201,7 +201,7 @@ Runs experiment `test1` using the default values of `p` located in `par/default_
         run_pacco("test1", p = JLD2.load_object("path/to/julia/object/params.jld2"))
 Runs experiment `test1` and uses as parameters the ones stored in `"path/to/julia/object/params.jld2"`
 """
-function run_pacco(experiment::String; p::Params{T}=Params(), returnsol=false) where {T<:AbstractFloat}
+function run_pacco(experiment::String; p::Params=Params(), returnsol=false)
     ## Now, load arguments
     output_path = pwd() * "/output/" * experiment * "/"
     isdir(output_path) || mkdir(output_path)
